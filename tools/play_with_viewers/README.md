@@ -48,7 +48,7 @@ The following chat commands are available for queue management:
 | `!open`                  | Open the Queue                                                                                                                  |
 | `!clear`                 | Clear the Queue                                                                                                                 |
 | `!rotate ?{number}`      | Rotate the queue by the specified number of viewers. Rotate by **one** if no number is specified.                               |
-| `!next ?{number}`        | Move the queue by the specified number of viewers. Move by **one** if no number is specified                                    |
+| `!next ?{number}`        | Move the queue by the specified number of viewers. Move by **one** if no number is specified.                                   |
 | `!livePlayers ?{number}` | Change the number of live players. Shows current number of live players if no number is given                                   |
 
 ## Custom CSS

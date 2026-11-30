@@ -110,10 +110,18 @@ public class CPHInline
     {
         int num = GetNumArg();
         var queue = GetQueue();
+
+        var leavers = queue.Take(Math.Min(num, Math.Min(numLive, queue.Count))).ToList();
+
         queue.RemoveRange(0, Math.Min(num, queue.Count));
         queue = FixQueue(queue);
+
+        var from = Math.Max(0, numLive - num);
+        var to = Math.Min(numLive, queue.Count);
+        var joiners = to > from ? queue.GetRange(from, to - from) : new List<Player>();
+
         SaveQueue(queue);
-        SendMessage(ListLive(queue));
+        SendMessage(ListChanges(leavers, joiners));
         return true;
     }
 
@@ -122,14 +130,29 @@ public class CPHInline
         int num = GetNumArg();
         var queue = GetQueue();
 
+        if (queue.Count == 0)
+        {
+            return true;
+        }
+
         num = num % queue.Count;
+
+        // Live players among the rotated ones that end up behind the live slots
+        var from = Math.Max(0, numLive - queue.Count + num);
+        var to = Math.Min(numLive, num);
+        var leavers = to > from ? queue.GetRange(from, to - from) : new List<Player>();
+
         var players = queue.GetRange(0, num);
         queue.RemoveRange(0, num);
-
         queue.AddRange(players);
         queue = FixQueue(queue);
+
+        from = Math.Max(0, numLive - num);
+        to = Math.Min(numLive, queue.Count - num);
+        var joiners = to > from ? queue.GetRange(from, to - from) : new List<Player>();
+
         SaveQueue(queue);
-        SendMessage(ListLive(queue));
+        SendMessage(ListChanges(leavers, joiners));
         return true;
     }
 
@@ -271,6 +294,34 @@ public class CPHInline
             }
 
             sb.Append($" {i + 1}. @{p.name} [LIVE]");
+        }
+
+        return sb.ToString();
+    }
+
+    // Build a message listing the players who left and joined the live game
+    private string ListChanges(List<Player> leavers, List<Player> joiners)
+    {
+        if (leavers.Count == 0 && joiners.Count == 0)
+        {
+            return "No players changed.";
+        }
+
+        var sb = new StringBuilder();
+        if (leavers.Count > 0)
+        {
+            sb.Append("Leaving: ");
+            sb.Append(string.Join(", ", leavers.Select(p => "@" + p.name)));
+        }
+
+        if (joiners.Count > 0)
+        {
+            if (sb.Length > 0)
+            {
+                sb.Append(" | ");
+            }
+            sb.Append("Joining: ");
+            sb.Append(string.Join(", ", joiners.Select(p => "@" + p.name)));
         }
 
         return sb.ToString();
